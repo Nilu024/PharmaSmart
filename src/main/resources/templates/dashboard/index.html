@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Dashboard', active='dashboard', content=~{::main})}">
+<head><title>Dashboard</title></head>
+<body>
+<main class="ps-dashboard">
+
+    <!-- Stock at risk: the one thing the product exists to show -->
+    <section class="ps-risk" aria-labelledby="riskHeading">
+        <div class="ps-risk-head">
+            <div>
+                <h2 id="riskHeading">Stock that will expire within 90 days</h2>
+                <p class="ps-risk-total" th:text="${@currencyFormatter.format(dashboardData.expiryRisk().totalWithin90())}">₹0.00</p>
+                <p class="ps-risk-sub" th:if="${dashboardData.expiryRisk().hasRisk()}">
+                    across <strong th:text="${dashboardData.expiryRisk().batchesWithin90()}">0</strong> batches, valued at purchase cost
+                </p>
+            </div>
+            <div class="ps-risk-expired" th:if="${dashboardData.expiryRisk().expiredBatches() > 0}">
+                <i class="bi bi-exclamation-octagon-fill"></i>
+                <span>
+                    <strong th:text="${@currencyFormatter.format(dashboardData.expiryRisk().expiredValue())}">₹0.00</strong>
+                    already expired and still on the shelf
+                    (<span th:text="${dashboardData.expiryRisk().expiredBatches()}">0</span> batches)
+                </span>
+            </div>
+        </div>
+
+        <div th:if="${dashboardData.expiryRisk().hasRisk()}">
+            <div class="ps-ruler" role="img"
+                 aria-label="Stock value expiring in the next 90 days, split into three windows">
+                <div th:each="band, stat : ${dashboardData.expiryRisk().bands()}"
+                     class="ps-ruler-seg"
+                     th:classappend="'ps-ruler-seg-' + ${stat.index}"
+                     th:style="'flex-grow:' + ${band.weight()}">
+                    <span class="ps-ruler-value" th:text="${@currencyFormatter.format(band.value())}">₹0.00</span>
+                </div>
+            </div>
+            <div class="ps-ruler-legend">
+                <div th:each="band, stat : ${dashboardData.expiryRisk().bands()}"
+                     class="ps-ruler-key" th:classappend="'ps-ruler-key-' + ${stat.index}"
+                     th:style="'flex-grow:' + ${band.weight()}">
+                    <strong th:text="${band.label()}">Next 30 days</strong>
+                    <span><span th:text="${band.batches()}">0</span> batches</span>
+                </div>
+            </div>
+        </div>
+
+        <th:block th:unless="${dashboardData.expiryRisk().hasRisk()}"><div th:replace="~{fragments/components :: emptyState('bi-shield-check', 'No stock is due to expire in the next 90 days', 'Register batches through a goods receipt and their expiry dates will be tracked here.')}"></div></th:block>
+    </section>
+
+    <!-- Key figures -->
+    <section class="ps-stats" aria-label="Key figures">
+        <div class="ps-stat">
+            <span class="ps-stat-label">Sales today</span>
+            <span class="ps-stat-value" th:text="${@currencyFormatter.format(dashboardData.todaySales())}">₹0.00</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat-label">Sales this month</span>
+            <span class="ps-stat-value" th:text="${@currencyFormatter.format(dashboardData.monthSales())}">₹0.00</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat-label">Stock value at cost</span>
+            <span class="ps-stat-value" th:text="${@currencyFormatter.format(dashboardData.stockValue())}">₹0.00</span>
+        </div>
+        <div class="ps-stat">
+            <span class="ps-stat-label">Active medicines</span>
+            <span class="ps-stat-value" th:text="${dashboardData.totalMedicines()}">0</span>
+        </div>
+        <div class="ps-stat" th:classappend="${dashboardData.lowStockCount() > 0} ? 'ps-stat-alert'">
+            <span class="ps-stat-label">Below reorder level</span>
+            <span class="ps-stat-value" th:text="${dashboardData.lowStockCount()}">0</span>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <section class="col-xl-8" aria-labelledby="trendHeading">
+            <div class="ps-panel">
+                <div class="ps-panel-head">
+                    <h2 id="trendHeading">Sales and purchases, last 7 days</h2>
+                </div>
+                <div class="ps-chart-wrap" th:if="${dashboardData.trend().hasData()}">
+                    <canvas id="trendChart"
+                            th:attr="data-labels=${dashboardData.trend().labelsJoined()},
+                                     data-sales=${dashboardData.trend().salesJoined()},
+                                     data-purchases=${dashboardData.trend().purchasesJoined()}"
+                            aria-label="Line chart of daily sales and purchases" role="img"></canvas>
+                </div>
+                <th:block th:unless="${dashboardData.trend().hasData()}"><div th:replace="~{fragments/components :: emptyState('bi-graph-up', 'No sales or purchases this week', 'Daily totals appear here after the first invoice or goods receipt.')}"></div></th:block>
+            </div>
+        </section>
+
+        <section class="col-xl-4" aria-labelledby="expiringHeading">
+            <div class="ps-panel">
+                <div class="ps-panel-head">
+                    <h2 id="expiringHeading">Expiring first</h2>
+                </div>
+                <ul class="ps-list" th:if="${!dashboardData.expiringBatches().isEmpty()}">
+                    <li th:each="batch : ${dashboardData.expiringBatches()}">
+                        <div>
+                            <strong th:text="${batch.medicineName()}">Medicine</strong>
+                            <small>Batch <span th:text="${batch.batchNumber()}">B001</span>
+                                  - <span th:text="${#temporals.format(batch.expiryDate(), 'dd MMM yyyy')}">01 Jan 2027</span></small>
+                        </div>
+                        <div class="text-end">
+                            <span class="ps-days"
+                                  th:classappend="${batch.daysLeft() <= 30} ? 'ps-days-30' : (${batch.daysLeft() <= 60} ? 'ps-days-60' : 'ps-days-90')"
+                                  th:text="${batch.daysLeft()} + ' days'">30 days</span>
+                            <small th:text="${@currencyFormatter.format(batch.valueAtRisk())}">₹0.00</small>
+                        </div>
+                    </li>
+                </ul>
+                <th:block th:if="${dashboardData.expiringBatches().isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-check2-circle', 'Nothing expiring soon', 'Batches expiring in the next 90 days are listed here, earliest first.')}"></div></th:block>
+            </div>
+        </section>
+
+        <section class="col-xl-7" aria-labelledby="salesHeading">
+            <div class="ps-panel">
+                <div class="ps-panel-head">
+                    <h2 id="salesHeading">Recent invoices</h2>
+                </div>
+                <div class="table-responsive" th:if="${!dashboardData.recentSales().isEmpty()}">
+                    <table class="table ps-table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th scope="col">Invoice</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="text-end">Total</th>
+                            <th scope="col">Payment</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sale : ${dashboardData.recentSales()}">
+                            <td th:text="${sale.invoiceNumber()}">INV/2026-27/000001</td>
+                            <td th:text="${sale.customerName() ?: 'Walk-in customer'}">Customer</td>
+                            <td th:text="${#temporals.format(sale.saleDate(), 'dd MMM, HH:mm')}">01 Jan, 10:00</td>
+                            <td class="text-end ps-num" th:text="${@currencyFormatter.format(sale.grandTotal())}">₹0.00</td>
+                            <td><span th:replace="~{fragments/components :: statusBadge(${sale.paymentStatus()})}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <th:block th:if="${dashboardData.recentSales().isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-receipt', 'No invoices yet', 'The latest invoices appear here once billing starts.')}"></div></th:block>
+            </div>
+        </section>
+
+        <section class="col-xl-5" aria-labelledby="lowStockHeading">
+            <div class="ps-panel">
+                <div class="ps-panel-head">
+                    <h2 id="lowStockHeading">Running low</h2>
+                </div>
+                <ul class="ps-list" th:if="${!dashboardData.lowStockItems().isEmpty()}">
+                    <li th:each="item : ${dashboardData.lowStockItems()}">
+                        <strong th:text="${item.medicineName()}">Medicine</strong>
+                        <small>
+                            <span th:text="${item.currentStock().stripTrailingZeros().toPlainString()}">0</span>
+                            in stock, reorder at
+                            <span th:text="${item.reorderLevel().stripTrailingZeros().toPlainString()}">0</span>
+                        </small>
+                    </li>
+                </ul>
+                <th:block th:if="${dashboardData.lowStockItems().isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-box-seam', 'Nothing below its reorder level', 'Medicines that fall to or below their reorder level are listed here.')}"></div></th:block>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+</main>
+</body>
+</html>

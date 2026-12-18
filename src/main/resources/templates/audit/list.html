@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Audit log', active='audit', content=~{::main})}">
+<head><title>Audit log</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head"><form th:action="@{/audit}" method="get" class="ps-filter">
+            <input class="form-control form-control-sm" name="action" th:value="${action}" placeholder="Action, e.g. FEFO_OVERRIDE" aria-label="Action">
+            <input class="form-control form-control-sm" name="entity" th:value="${entity}" placeholder="Entity, e.g. Sale" aria-label="Entity">
+            <button class="btn btn-sm btn-outline-primary">Filter</button></form>
+            <span class="text-muted small">Append-only: entries cannot be edited or deleted.</span></div>
+        <div class="table-responsive"><table class="table ps-table table-sm align-middle mb-0">
+            <thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>Old</th><th>New</th><th>IP</th></tr></thead>
+            <tbody><tr th:each="a : ${page.content}">
+							<td class="text-nowrap"
+								th:text="${#temporals.format(a.createdAt, 'dd MMM yy, HH:mm:ss')}">when</td>
+							<td th:text="${a.user != null} ? ${a.user.fullName} : 'system'">u</td><td th:text="${a.action}">A</td>
+                <td th:text="${a.entityName} + (${a.entityId != null} ? ' #' + ${a.entityId} : '')">E</td>
+                <td class="small text-break" th:text="${a.oldValues}">-</td><td class="small text-break" th:text="${a.newValues}">-</td><td th:text="${a.ipAddress}">ip</td></tr></tbody></table></div>
+        <div class="mt-3"><nav th:replace="~{fragments/components :: pagination(${page}, '/audit', '')}"></nav></div>
+    </div>
+</main>
+</body>
+</html>

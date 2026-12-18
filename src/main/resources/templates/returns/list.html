@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Returns', active='returns', content=~{::main})}">
+<head><title>Returns</title></head>
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-xl-6"><div class="ps-panel">
+            <div class="ps-panel-head"><h2>Customer returns</h2><span class="small text-muted">Start from an invoice</span></div>
+            <ul class="ps-list" th:if="${!sales.content.isEmpty()}"><li th:each="r : ${sales.content}">
+                <div><a th:href="@{/returns/sales/{id}(id=${r.id})}" th:text="${r.returnNumber}">SRN</a><small th:text="'Invoice ' + ${r.sale.invoiceNumber}">Invoice</small></div>
+                <div class="text-end"><span th:replace="~{fragments/components :: statusBadge(${r.status})}"></span><small th:text="${@currencyFormatter.format(r.totalRefund)}">0</small></div></li></ul>
+            <th:block th:if="${sales.content.isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-arrow-return-left', 'No customer returns', 'Open an invoice and choose Return items.')}"></div></th:block>
+        </div></div>
+        <div class="col-xl-6"><div class="ps-panel">
+            <div class="ps-panel-head"><h2>Returns to suppliers</h2>
+                <a class="btn btn-sm btn-primary" th:href="@{/returns/purchases/new}" th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}">New supplier return</a></div>
+            <ul class="ps-list" th:if="${!purchases.content.isEmpty()}"><li th:each="r : ${purchases.content}">
+                <div><a th:href="@{/returns/purchases/{id}(id=${r.id})}" th:text="${r.returnNumber}">PRN</a><small th:text="${r.supplier.supplierName}">Supplier</small></div>
+                <div class="text-end"><span th:replace="~{fragments/components :: statusBadge(${r.status})}"></span><small th:text="${@currencyFormatter.format(r.totalAmount)}">0</small></div></li></ul>
+            <th:block th:if="${purchases.content.isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-truck', 'No supplier returns', 'Returns of expired or damaged stock appear here.')}"></div></th:block>
+        </div></div>
+    </div>
+</main>
+</body>
+</html>

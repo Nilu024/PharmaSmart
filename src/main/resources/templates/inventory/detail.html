@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Batch', active='inventory', content=~{::main})}">
+<head><title>Batch</title></head>
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-xl-5">
+            <div class="ps-panel">
+                <h2 class="fs-5"><span th:text="${batch.medicine.medicineName}">Medicine</span> - batch <span th:text="${batch.batchNumber}">B1</span></h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Status</dt><dd class="col-7"><span th:replace="~{fragments/components :: statusBadge(${batch.status.name()})}"></span></dd>
+                    <dt class="col-5">Expiry</dt><dd class="col-7" th:text="${#temporals.format(batch.expiryDate, 'dd MMM yyyy')}">Date</dd>
+                    <dt class="col-5">Available (base units)</dt><dd class="col-7 ps-num" th:text="${batch.availableQuantity.stripTrailingZeros().toPlainString()}">0</dd>
+                    <dt class="col-5">Purchase price / base unit</dt><dd class="col-7 ps-num" th:text="${batch.purchasePrice.stripTrailingZeros().toPlainString()}">0</dd>
+                    <dt class="col-5">MRP / base unit</dt><dd class="col-7 ps-num" th:text="${batch.mrp.stripTrailingZeros().toPlainString()}">0</dd>
+                    <dt class="col-5">Selling price / base unit</dt><dd class="col-7 ps-num" th:text="${batch.sellingPrice.stripTrailingZeros().toPlainString()}">0</dd>
+                </dl>
+            </div>
+            <div class="ps-panel mt-3" th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}">
+                <h3 class="fs-6">Adjust stock</h3>
+                <form th:action="@{/inventory/{id}/adjust(id=${batch.id})}" method="post" class="row g-2" data-confirm="Record this stock adjustment?">
+                    <div class="col-6"><select class="form-select form-select-sm" name="type" aria-label="Type"><option value="ADJUSTMENT">Correction</option><option value="DAMAGE">Damage</option></select></div>
+                    <div class="col-6"><input class="form-control form-control-sm" type="number" step="0.001" name="delta" placeholder="+/- base units" required aria-label="Quantity change"></div>
+                    <div class="col-12"><input class="form-control form-control-sm" name="reason" placeholder="Reason (required)" required aria-label="Reason"></div>
+                    <div class="col-12"><button class="btn btn-sm btn-primary">Record</button></div>
+                </form>
+                <h3 class="fs-6 mt-3">Change prices</h3>
+                <form th:action="@{/inventory/{id}/prices(id=${batch.id})}" method="post" class="row g-2" data-confirm="Change the prices of this batch?">
+                    <div class="col-4"><input class="form-control form-control-sm" name="unit" value="STRIP" required aria-label="Unit"></div>
+                    <div class="col-4"><input class="form-control form-control-sm" type="number" step="0.01" name="mrp" placeholder="MRP per unit" required aria-label="MRP"></div>
+                    <div class="col-4"><input class="form-control form-control-sm" type="number" step="0.01" name="selling" placeholder="Selling" required aria-label="Selling price"></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-primary">Update prices</button></div>
+                </form>
+            </div>
+            <div class="ps-panel mt-3">
+                <h3 class="fs-6">Batch status</h3>
+                <form th:action="@{/inventory/{id}/status(id=${batch.id})}" method="post" class="row g-2" data-confirm="Change the status of this batch?">
+                    <div class="col-5"><select class="form-select form-select-sm" name="status" aria-label="New status"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option></select></div>
+                    <div class="col-7"><input class="form-control form-control-sm" name="reason" placeholder="Reason (required)" required aria-label="Reason"></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-secondary">Change status</button></div>
+                </form>
+            </div>
+        </div>
+        <div class="col-xl-7">
+            <div class="ps-panel">
+                <h3 class="fs-6">Stock movement history</h3>
+                <div class="table-responsive" th:if="${!movements.content.isEmpty()}">
+                    <table class="table ps-table table-sm align-middle mb-0">
+                        <thead><tr><th>When</th><th>Type</th><th class="text-end">Change</th><th class="text-end">Before</th><th class="text-end">After</th><th>Reference / reason</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${movements.content}">
+                            <td th:text="${#temporals.format(m.createdAt, 'dd MMM, HH:mm')}">When</td>
+                            <td th:text="${m.movementType}">Type</td>
+                            <td class="text-end ps-num" th:text="${m.quantity.stripTrailingZeros().toPlainString()}">0</td>
+                            <td class="text-end ps-num" th:text="${m.previousQuantity.stripTrailingZeros().toPlainString()}">0</td>
+                            <td class="text-end ps-num" th:text="${m.newQuantity.stripTrailingZeros().toPlainString()}">0</td>
+                            <td th:text="${m.reason}">Reason</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <th:block th:if="${movements.content.isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-clock-history', 'No movements yet', 'Every stock change is recorded here.')}"></div></th:block>
+                <div class="mt-3"><nav th:replace="~{fragments/components :: pagination(${movements}, '/inventory/' + ${batch.id}, '')}"></nav></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

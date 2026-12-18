@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Customers', active='customers', content=~{::main})}">
+<head><title>Customers</title></head>
+<body>
+<main>
+    <div class="ps-panel" style="max-width: 44rem;">
+        <h2 class="fs-5 mb-3" th:text="${form.id == null} ? 'New customer' : 'Edit customer'">Form</h2>
+        <form th:action="@{/customers}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div th:replace="~{fragments/forms :: field('customerName', 'Customer name', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: field('phone', 'Phone', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: field('email', 'Email', 'email')}"></div>
+            <div th:replace="~{fragments/forms :: field('stateCode', 'GST state code (2 digits, e.g. 27)', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: field('gstin', 'GSTIN (for B2B invoices)', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: area('address', 'Address')}"></div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a class="btn btn-outline-secondary" th:href="@{/customers}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

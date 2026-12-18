@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{fragments/layout :: page(title='Generic alternatives', active='alternatives', content=~{::main})}">
+<head>
+<title>Alternatives</title>
+</head>
+<body>
+	<main>
+		<div class="ps-panel mb-3">
+			<form th:action="@{/alternatives}" method="get" class="d-flex gap-2">
+				<input class="form-control" type="search" name="q" th:value="${q}"
+					placeholder="Find the medicine the customer asked for"
+					aria-label="Medicine" autofocus>
+				<button class="btn btn-primary">Search</button>
+			</form>
+			<ul class="ps-list mt-3"
+				th:if="${matches != null and !matches.isEmpty()}">
+				<li th:each="m : ${matches}"><span
+					th:text="${m.medicineName} + ' ' + ${m.strength}">M</span><a
+					class="btn btn-sm btn-outline-primary"
+					th:href="@{/alternatives(medicineId=${m.id})}">Find
+						alternatives</a></li>
+			</ul>
+		</div>
+		<th:block th:if="${result != null}">
+			<div class="alert alert-info">
+				<i class="bi bi-info-circle"></i> These are suggestions for the
+				pharmacist to review. A medicine is never substituted automatically,
+				and the customer and prescriber must agree to any change.
+			</div>
+			<div class="ps-panel mb-3">
+				<h2 class="fs-5"
+					th:text="${result.source().medicineName} + ' ' + ${result.source().strength}">Source</h2>
+				<p class="text-muted mb-0">
+					Price per base unit: <span
+						th:text="${result.sourcePricePerBase() != null} ? ${result.sourcePricePerBase().stripTrailingZeros().toPlainString()} : 'not in stock'">-</span>.
+					Savings are shown per pack of <span th:text="${result.packSize()}">10</span>
+					base units.
+				</p>
+			</div>
+			<div class="ps-panel mb-3">
+				<h3 class="fs-6">Same ingredients, strength and dosage form
+					(ranked by customer saving)</h3>
+				<div class="table-responsive"
+					th:if="${!result.equivalents().isEmpty()}">
+					<table class="table ps-table align-middle mb-0">
+						<thead>
+							<tr>
+								<th>Medicine</th>
+								<th class="text-end">Price / base unit</th>
+								<th class="text-end">Saving per pack</th>
+								<th class="text-end">Shop margin / unit</th>
+								<th class="text-end">Margin %</th>
+								<th class="text-end">In stock</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="a : ${result.equivalents()}">
+								<td
+									th:text="${a.medicine().medicineName} + ' ' + ${a.medicine().strength}">M</td>
+								<td class="text-end ps-num"
+									th:text="${a.pricePerBase().stripTrailingZeros().toPlainString()}">0</td>
+								<td class="text-end ps-num" th:text="${a.savingPerPack()}">0</td>
+								<td class="text-end ps-num"
+									th:text="${a.marginPerBase().stripTrailingZeros().toPlainString()}">0</td>
+								<td class="text-end ps-num" th:text="${a.marginPercent()}">0</td>
+								<td class="text-end ps-num"
+									th:text="${a.stock().stripTrailingZeros().toPlainString()}">0</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<th:block th:if="${result.equivalents().isEmpty()}">
+					<div
+						th:replace="~{fragments/components :: emptyState('bi-arrow-left-right', 'No equivalent in stock', 'Ingredients are matched from the medicine records, so make sure they are filled in.')}"></div>
+				</th:block>
+			</div>
+			<div class="ps-panel" th:if="${!result.related().isEmpty()}">
+				<h3 class="fs-6">Same ingredients but different strength or
+					form (not equivalent)</h3>
+				<ul class="ps-list">
+					<li th:each="a : ${result.related()}"><span
+						th:text="${a.medicine().medicineName} + ' ' + ${a.medicine().strength} + ' (' + ${a.medicine().dosageForm} + ')'">M</span>
+						<small
+						th:text="(${a.sameStrength()} ? '' : 'strength differs ') + (${a.sameForm()} ? '' : 'form differs')">note</small></li>
+				</ul>
+			</div>
+		</th:block>
+	</main>
+</body>
+</html>

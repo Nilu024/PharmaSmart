@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Sidebar. Each item is enabled once its module exists; disabled items are visible so the
+  shape of the product is clear, and are switched on phase by phase.
+-->
+<aside th:fragment="sidebar(active)" class="ps-sidebar" id="psSidebar" aria-label="Main navigation">
+    <a class="ps-brand" th:href="@{/}">
+        <span class="ps-brand-mark"><i class="bi bi-plus-lg"></i></span>
+        <span class="ps-brand-text">
+            <strong>PharmaSmart</strong>
+            <small th:text="${pharmacyName ?: 'Pharmacy'}">Pharmacy</small>
+        </span>
+    </a>
+
+    <nav class="ps-nav">
+        <div class="ps-nav-group">Overview</div>
+        <ul>
+            <li th:replace="~{fragments/sidebar :: item('/', 'bi-speedometer2', 'Dashboard', 'dashboard', ${active}, true)}"></li>
+        </ul>
+
+        <div class="ps-nav-group">Selling</div>
+        <ul>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST') or roles.contains('CASHIER')}"><li th:replace="~{fragments/sidebar :: item('/sales/new', 'bi-upc-scan', 'Billing', 'billing', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST') or roles.contains('CASHIER')}"><li th:replace="~{fragments/sidebar :: item('/sales', 'bi-receipt', 'Invoices', 'sales', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST') or roles.contains('CASHIER')}"><li th:replace="~{fragments/sidebar :: item('/customers', 'bi-people', 'Customers', 'customers', ${active}, true)}"></li></th:block>
+            <li th:replace="~{fragments/sidebar :: item('/returns', 'bi-arrow-return-left', 'Returns', 'returns', ${active}, true)}"></li>
+        </ul>
+
+        <div class="ps-nav-group">Stock</div>
+        <ul>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/medicines', 'bi-capsule', 'Medicines', 'medicines', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/categories', 'bi-tags', 'Categories', 'categories', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/manufacturers', 'bi-buildings', 'Manufacturers', 'manufacturers', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/ingredients', 'bi-droplet-half', 'Active ingredients', 'ingredients', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/inventory', 'bi-box-seam', 'Inventory', 'inventory', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/expiry', 'bi-hourglass-split', 'Expiry', 'expiry', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST') or roles.contains('CASHIER')}"><li th:replace="~{fragments/sidebar :: item('/alternatives', 'bi-arrow-left-right', 'Generic alternatives', 'alternatives', ${active}, true)}"></li></th:block>
+        </ul>
+
+        <div class="ps-nav-group">Buying</div>
+        <ul>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}"><li th:replace="~{fragments/sidebar :: item('/suppliers', 'bi-truck', 'Suppliers', 'suppliers', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}"><li th:replace="~{fragments/sidebar :: item('/purchases', 'bi-cart-plus', 'Purchases', 'purchases', ${active}, true)}"></li></th:block>
+        </ul>
+
+        <div class="ps-nav-group">Compliance</div>
+        <ul>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/prescriptions', 'bi-file-medical', 'Prescriptions', 'prescriptions', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('PHARMACIST')}"><li th:replace="~{fragments/sidebar :: item('/compliance', 'bi-shield-check', 'Restricted drug register', 'compliance', ${active}, true)}"></li></th:block>
+        </ul>
+
+        <div class="ps-nav-group">Insights and admin</div>
+        <ul>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}"><li th:replace="~{fragments/sidebar :: item('/reports', 'bi-bar-chart-line', 'Reports', 'reports', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN')}"><li th:replace="~{fragments/sidebar :: item('/users', 'bi-person-gear', 'Users', 'users', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN')}"><li th:replace="~{fragments/sidebar :: item('/audit', 'bi-journal-text', 'Audit log', 'audit', ${active}, true)}"></li></th:block>
+            <th:block th:if="${roles.contains('ADMIN')}"><li th:replace="~{fragments/sidebar :: item('/settings', 'bi-gear', 'Settings', 'settings', ${active}, true)}"></li></th:block>
+        </ul>
+    </nav>
+</aside>
+
+<li th:fragment="item(href, icon, label, key, active, enabled)">
+    <a th:if="${enabled}" th:href="@{${href}}" class="ps-nav-link"
+       th:classappend="${key == active} ? 'is-active'"
+       th:aria-current="${key == active} ? 'page'">
+        <i class="bi" th:classappend="${icon}"></i>
+        <span th:text="${label}">Label</span>
+    </a>
+    <span th:unless="${enabled}" class="ps-nav-link is-disabled" title="Available in a later phase">
+        <i class="bi" th:classappend="${icon}"></i>
+        <span th:text="${label}">Label</span>
+    </span>
+</li>
+</body>
+</html>

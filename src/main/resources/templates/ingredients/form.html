@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Active ingredients', active='ingredients', content=~{::main})}">
+<head><title>Active ingredients</title></head>
+<body>
+<main>
+    <div class="ps-panel" style="max-width: 44rem;">
+        <h2 class="fs-5 mb-3" th:text="${form.id == null} ? 'New ingredient' : 'Edit ingredient'">Form</h2>
+        <form th:action="@{/ingredients}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div th:replace="~{fragments/forms :: field('ingredientName', 'Ingredient name', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: field('standardName', 'Standardised name (used for generic matching)', 'text')}"></div>
+            <div th:replace="~{fragments/forms :: area('description', 'Description')}"></div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a class="btn btn-outline-secondary" th:href="@{/ingredients}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

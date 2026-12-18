@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Settings', active='settings', content=~{::main})}">
+<head><title>Settings</title></head>
+<body>
+<main>
+    <div class="ps-panel" style="max-width: 56rem;">
+        <form th:action="@{/settings}" method="post">
+            <div class="mb-3" th:each="s : ${settings}">
+                <label class="form-label" th:for="'v_' + ${s.id}"><code th:text="${s.settingKey}">key</code> <span class="text-muted small" th:text="${s.description}"></span></label>
+                <input class="form-control" th:id="'v_' + ${s.id}" th:name="'v_' + ${s.id}" th:value="${s.settingValue}">
+            </div>
+            <button class="btn btn-primary" type="submit">Save settings</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

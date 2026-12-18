@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Purchase order', active='purchases', content=~{::main})}">
+<head><title>Order</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head">
+            <h2 class="fs-5 mb-0"><span th:text="${d.order().orderNumber}">PO</span> <span th:replace="~{fragments/components :: statusBadge(${d.order().status})}"></span></h2>
+            <div class="d-flex gap-2">
+                <form th:if="${d.order().status == 'DRAFT'}" th:action="@{/purchases/{id}/place(id=${d.order().id})}" method="post" data-confirm="Place this order with the supplier?"><button class="btn btn-sm btn-primary">Place order</button></form>
+                <a th:if="${d.order().status == 'ORDERED' or d.order().status == 'PARTIALLY_RECEIVED'}" class="btn btn-sm btn-primary" th:href="@{/purchases/{id}/receive(id=${d.order().id})}"><i class="bi bi-box-arrow-in-down"></i> Receive goods</a>
+                <form th:if="${d.order().status != 'CANCELLED' and d.receipts().isEmpty()}" th:action="@{/purchases/{id}/cancel(id=${d.order().id})}" method="post" data-confirm="Cancel this order?"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+            </div>
+        </div>
+        <p class="text-muted">Supplier: <strong th:text="${d.order().supplier.supplierName}">Supplier</strong> - total <strong th:text="${@currencyFormatter.format(d.order().totalAmount)}">0</strong></p>
+        <div class="table-responsive">
+            <table class="table ps-table align-middle">
+                <thead><tr><th>Medicine</th><th class="text-end">Ordered</th><th class="text-end">Base units</th><th class="text-end">Tax %</th><th class="text-end">Line total</th></tr></thead>
+                <tbody><tr th:each="i : ${d.items()}">
+                    <td th:text="${i.medicine.medicineName}">Medicine</td>
+                    <td class="text-end ps-num"><span th:text="${i.orderedUnitQuantity.stripTrailingZeros().toPlainString()}">1</span> <span th:text="${i.unitName}">STRIP</span></td>
+                    <td class="text-end ps-num" th:text="${i.orderedQuantity.stripTrailingZeros().toPlainString()}">10</td>
+                    <td class="text-end ps-num" th:text="${i.taxRate.stripTrailingZeros().toPlainString()}">12</td>
+                    <td class="text-end ps-num" th:text="${@currencyFormatter.format(i.totalAmount)}">0</td>
+                </tr></tbody>
+            </table>
+        </div>
+        <h3 class="fs-6">Goods receipts</h3>
+        <ul class="ps-list" th:if="${!d.receipts().isEmpty()}"><li th:each="r : ${d.receipts()}"><span th:text="${r.receiptNumber}">GRN</span><span th:text="${#temporals.format(r.receivedDate, 'dd MMM yyyy')} + ' - ' + ${@currencyFormatter.format(r.totalReceivedValue)}">value</span></li></ul>
+        <p class="text-muted" th:if="${d.receipts().isEmpty()}">Nothing received yet.</p>
+    </div>
+</main>
+</body>
+</html>

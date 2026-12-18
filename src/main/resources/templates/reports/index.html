@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Reports', active='reports', content=~{::main})}">
+<head><title>Reports</title></head>
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4" th:each="t : ${types}" th:if="${roles.contains('ADMIN') or (t != 'sales' and t != 'profit')}">
+            <a class="ps-panel d-block text-decoration-none" th:href="@{/reports/{t}/view(t=${t})}">
+                <h2 class="fs-6 mb-1 text-capitalize" th:text="${#strings.replace(t, '-', ' ')} + ' report'">Report</h2>
+                <span class="text-muted small">Open, then export to Excel or PDF</span>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4" th:if="${roles.contains('ADMIN')}">
+            <a class="ps-panel d-block text-decoration-none" th:href="@{/compliance}"><h2 class="fs-6 mb-1">Restricted drug register</h2><span class="text-muted small">Inspection export</span></a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

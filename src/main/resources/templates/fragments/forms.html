@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Reusable form controls. Must be used inside a form that has th:object. Names are bean property paths. -->
+<div th:fragment="field(name, label, type)" class="mb-3">
+    <label class="form-label" th:for="${name}" th:text="${label}">Label</label>
+    <input class="form-control" th:type="${type}" th:field="*{__${name}__}" th:errorclass="is-invalid">
+    <div class="invalid-feedback" th:errors="*{__${name}__}">Error</div>
+</div>
+
+<div th:fragment="area(name, label)" class="mb-3">
+    <label class="form-label" th:for="${name}" th:text="${label}">Label</label>
+    <textarea class="form-control" rows="3" th:field="*{__${name}__}" th:errorclass="is-invalid"></textarea>
+    <div class="invalid-feedback" th:errors="*{__${name}__}">Error</div>
+</div>
+
+<div th:fragment="select(name, label, options, blank)" class="mb-3">
+    <label class="form-label" th:for="${name}" th:text="${label}">Label</label>
+    <select class="form-select" th:field="*{__${name}__}" th:errorclass="is-invalid">
+        <option th:if="${blank}" value="" th:text="${blank}"></option>
+        <option th:each="o : ${options}" th:value="${o.value()}" th:text="${o.label()}"></option>
+    </select>
+    <div class="invalid-feedback" th:errors="*{__${name}__}">Error</div>
+</div>
+</body>
+</html>

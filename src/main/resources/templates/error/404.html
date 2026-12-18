@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Page not found', active='', content=~{::main})}">
+<head><title>Not found</title></head>
+<body>
+<main>
+    <div class="ps-panel ps-error">
+        <i class="bi bi-search"></i>
+        <h2>Page not found</h2>
+        <p th:text="${detail ?: 'That page does not exist, or it has not been built yet. Check the address or return to the dashboard.'}">Message</p>
+        <a class="btn btn-primary" th:href="@{/}">Back to dashboard</a>
+    </div>
+</main>
+</body>
+</html>

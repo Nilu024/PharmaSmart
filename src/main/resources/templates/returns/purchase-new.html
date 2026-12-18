@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Return to supplier', active='returns', content=~{::main})}">
+<head><title>Return</title></head>
+<body>
+<main>
+    <div class="ps-panel" style="max-width: 60rem;">
+        <h2 class="fs-5">Return stock to a supplier</h2>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+        <form th:action="@{/returns/purchases}" th:object="${form}" method="post" data-confirm="Record this return? Stock is deducted immediately.">
+            <div th:replace="~{fragments/forms :: select('supplierId', 'Supplier', ${supplierOptions}, 'Select supplier')}"></div>
+            <div class="mb-3"><label class="form-label" for="reason">Reason</label><input class="form-control" th:field="*{reason}" maxlength="500" required></div>
+            <div class="ps-rows" id="prRows">
+                <div class="row g-2 mb-2 ps-row" th:each="r, st : *{rows}">
+                    <div class="col-md-7"><select class="form-select" th:field="*{rows[__${st.index}__].batchId}" aria-label="Batch"><option value="">Select batch</option><option th:each="o : ${batchOptions}" th:value="${o.value()}" th:text="${o.label()}"></option></select></div>
+                    <div class="col-md-2"><input class="form-control" th:field="*{rows[__${st.index}__].unit}" aria-label="Unit"></div>
+                    <div class="col-md-2"><input class="form-control" type="number" step="0.001" placeholder="Qty" th:field="*{rows[__${st.index}__].quantity}" aria-label="Quantity"></div>
+                    <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100" data-ps-remove-row aria-label="Remove"><i class="bi bi-x-lg"></i></button></div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary mb-3" data-ps-add-row="prRows"><i class="bi bi-plus-lg"></i> Add batch</button>
+            <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Record return</button><a class="btn btn-outline-secondary" th:href="@{/returns}">Cancel</a></div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

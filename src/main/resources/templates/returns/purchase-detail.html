@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Supplier return', active='returns', content=~{::main})}">
+<head><title>Return</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <h2 class="fs-5"><span th:text="${d.header().returnNumber}">PRN</span> - <span th:text="${d.header().supplier.supplierName}">Supplier</span></h2>
+        <p>Reason: <span th:text="${d.header().reason}">Reason</span> - total <strong th:text="${@currencyFormatter.format(d.header().totalAmount)}">0</strong></p>
+        <table class="table ps-table"><thead><tr><th>Medicine</th><th>Batch</th><th class="text-end">Quantity (base)</th><th class="text-end">Amount</th></tr></thead>
+            <tbody><tr th:each="i : ${d.items()}"><td th:text="${i.batch.medicine.medicineName}">M</td><td th:text="${i.batch.batchNumber}">B</td>
+                <td class="text-end ps-num" th:text="${i.quantity.stripTrailingZeros().toPlainString()}">1</td><td class="text-end ps-num" th:text="${@currencyFormatter.format(i.totalAmount)}">0</td></tr></tbody></table>
+    </div>
+</main>
+</body>
+</html>

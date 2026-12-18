@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Server-side flash messages. Controllers redirect with
+  redirectAttributes.addFlashAttribute("successMessage", "...") (or errorMessage / warningMessage)
+  and the toast appears on the next page. pharmasmart.js shows every .toast in this block.
+-->
+<th:block th:fragment="flashMessages">
+    <div class="toast-container position-fixed top-0 end-0 p-3 ps-flash" style="z-index: 1090;">
+        <div th:if="${successMessage}" class="toast ps-toast ps-toast-success" role="status" aria-live="polite" data-bs-delay="5000">
+            <div class="toast-body"><i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span></div>
+        </div>
+        <div th:if="${warningMessage}" class="toast ps-toast ps-toast-warning" role="status" aria-live="polite" data-bs-delay="7000">
+            <div class="toast-body"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${warningMessage}"></span></div>
+        </div>
+        <div th:if="${errorMessage}" class="toast ps-toast ps-toast-danger" role="alert" aria-live="assertive" data-bs-autohide="false">
+            <div class="toast-body d-flex justify-content-between gap-3">
+                <span><i class="bi bi-x-octagon-fill"></i> <span th:text="${errorMessage}"></span></span>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Dismiss"></button>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

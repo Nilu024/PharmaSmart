@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navbar(title)" class="ps-topbar">
+    <button type="button" class="ps-icon-btn d-lg-none" data-ps-nav-toggle aria-label="Open navigation"><i class="bi bi-list"></i></button>
+    <h1 class="ps-topbar-title" th:text="${title}">Page</h1>
+    <div class="ps-topbar-meta d-flex align-items-center gap-3">
+        <span class="ps-date d-none d-md-inline" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, dd MMM yyyy')}">Today</span>
+        <a th:if="${currentUserName != null}" class="position-relative text-decoration-none" th:href="@{/notifications}" aria-label="Notifications">
+            <i class="bi bi-bell fs-5"></i>
+            <span th:if="${unreadCount > 0}" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" th:text="${unreadCount > 99} ? '99+' : ${unreadCount}">0</span>
+        </a>
+        <div class="dropdown" th:if="${currentUserName != null}">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i> <span th:text="${currentUserName}">User</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" th:href="@{/profile}">My profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><form th:action="@{/logout}" method="post"><button class="dropdown-item" type="submit">Sign out</button></form></li>
+            </ul>
+        </div>
+    </div>
+</header>
+</body>
+</html>

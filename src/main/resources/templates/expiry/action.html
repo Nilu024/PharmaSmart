@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Expiry action', active='expiry', content=~{::main})}">
+<head><title>Action</title></head>
+<body>
+<main>
+    <div class="row g-3">
+        <div class="col-xl-6"><div class="ps-panel">
+            <h2 class="fs-5"><span th:text="${a.batch.medicine.medicineName}">M</span> - batch <span th:text="${a.batch.batchNumber}">B</span> <span th:replace="~{fragments/components :: statusBadge(${a.status})}"></span></h2>
+            <dl class="row">
+                <dt class="col-5">Expiry</dt><dd class="col-7" th:text="${#temporals.format(a.batch.expiryDate, 'dd MMM yyyy')}">D</dd>
+                <dt class="col-5">Available (base)</dt><dd class="col-7" th:text="${a.batch.availableQuantity.stripTrailingZeros().toPlainString()}">0</dd>
+                <dt class="col-5">Value at risk</dt><dd class="col-7" th:text="${@currencyFormatter.format(a.valueAtRisk)}">0</dd>
+                <dt class="col-5">Decision</dt><dd class="col-7" th:text="${a.actionType != null} ? ${a.actionType} : 'Not decided'">-</dd>
+                <dt class="col-5">Remarks</dt><dd class="col-7" th:text="${a.remarks}">-</dd>
+            </dl>
+            <th:block th:if="${roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER')}">
+            <form th:if="${a.status == 'OPEN'}" th:action="@{/expiry/actions/{id}/decide(id=${a.id})}" method="post" class="row g-2" data-confirm="Record this decision?">
+                <div class="col-12"><label class="form-label" for="type">Decision</label>
+                    <select class="form-select" id="type" name="type"><option value="SUPPLIER_RETURN">Return to supplier</option><option value="DISCOUNT">Discount to sell faster</option><option value="TRANSFER">Transfer out</option><option value="WRITE_OFF">Write off</option></select></div>
+                <div class="col-6"><label class="form-label" for="supplierId">Supplier (for returns)</label><select class="form-select" id="supplierId" name="supplierId"><option value="">-</option><option th:each="o : ${supplierOptions}" th:value="${o.value()}" th:text="${o.label()}"></option></select></div>
+                <div class="col-6"><label class="form-label" for="discountPercent">Discount % (for discounts)</label><input class="form-control" id="discountPercent" name="discountPercent" type="number" step="0.5" min="1" max="90"></div>
+                <div class="col-12"><label class="form-label" for="remarks">Remarks</label><input class="form-control" id="remarks" name="remarks" maxlength="1000"></div>
+                <div class="col-12"><button class="btn btn-primary">Record decision</button></div>
+            </form>
+            <form th:if="${a.status == 'DECIDED' and a.actionType != 'SUPPLIER_RETURN'}" th:action="@{/expiry/actions/{id}/execute(id=${a.id})}" method="post" data-confirm="Carry out this action? Stock will be deducted."><button class="btn btn-primary">Carry out: <span th:text="${a.actionType}">TYPE</span></button></form>
+            <form th:if="${a.status == 'OPEN' or a.status == 'DECIDED'}" th:action="@{/expiry/actions/{id}/cancel(id=${a.id})}" method="post" class="mt-2" data-confirm="Cancel this action?"><button class="btn btn-sm btn-outline-danger">Cancel action</button></form>
+            </th:block>
+        </div></div>
+        <div class="col-xl-6"><div class="ps-panel">
+            <h3 class="fs-6">Decision history</h3>
+            <ul class="ps-list" th:if="${!history.isEmpty()}"><li th:each="h : ${history}"><div><strong th:text="${h.action}">ACTION</strong><small th:text="${h.newValues}">{}</small></div>
+                <small th:text="${#temporals.format(h.createdAt, 'dd MMM, HH:mm')} + ' ' + (${h.user != null} ? ${h.user.fullName} : 'system')">when</small></li></ul>
+            <th:block th:if="${history.isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-clock-history', 'No history yet', 'Each decision and stock effect is logged here.')}"></div></th:block>
+        </div></div>
+    </div>
+</main>
+</body>
+</html>

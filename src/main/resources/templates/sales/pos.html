@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Billing', active='billing', content=~{::main})}">
+<head><title>Billing</title></head>
+<body>
+<main id="pos" th:attr="data-pharmacist=${pharmacist}">
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="ps-panel">
+                <label class="form-label" for="posSearch">Scan barcode or type medicine name <kbd>F2</kbd></label>
+                <input id="posSearch" class="form-control form-control-lg" type="search" autocomplete="off" autofocus
+                       placeholder="Barcode, medicine or brand" aria-controls="posResults">
+                <div id="posResults" class="list-group mt-2 ps-results" role="listbox" aria-label="Search results"></div>
+
+                <div class="table-responsive mt-3">
+                    <table class="table ps-table align-middle mb-0" aria-label="Bill items">
+                        <thead><tr><th>Medicine</th><th style="width:8rem">Unit</th><th style="width:6rem">Qty</th><th style="width:6rem">Disc %</th><th class="text-end">Price</th><th class="text-end">Amount</th><th></th></tr></thead>
+                        <tbody id="posCart"></tbody>
+                    </table>
+                </div>
+                <div id="posEmpty"><div th:replace="~{fragments/components :: emptyState('bi-upc-scan', 'The bill is empty', 'Scan a barcode or search for a medicine to start.')}"></div></div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="ps-panel">
+                <div class="mb-3">
+                    <label class="form-label" for="posCustomer">Customer</label>
+                    <select id="posCustomer" class="form-select">
+                        <option value="">Walk-in customer</option>
+                        <option th:each="o : ${customerOptions}" th:value="${o.value()}" th:text="${o.label()}"></option>
+                    </select>
+                </div>
+                <div id="posRestricted" class="border rounded p-2 mb-3 d-none">
+                    <p class="small mb-2"><i class="bi bi-shield-exclamation text-danger"></i> This bill contains Schedule H/H1/X drugs. A pharmacist must select a verified prescription.</p>
+                    <label class="form-label" for="posRx">Verified prescription</label>
+                    <select id="posRx" class="form-select mb-2">
+                        <option value="">Select prescription</option>
+                        <option th:each="o : ${prescriptionOptions}" th:value="${o.value()}" th:text="${o.label()}"></option>
+                    </select>
+                    <label class="form-label" for="posPatient">Patient name (if no customer selected)</label>
+                    <input id="posPatient" class="form-control" maxlength="150">
+                </div>
+
+                <h2 class="fs-6">Payment</h2>
+                <div id="posPayments"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="posAddPayment"><i class="bi bi-plus-lg"></i> Split payment</button>
+
+                <div class="d-flex justify-content-between"><span>Estimated total</span><strong id="posTotal" class="fs-4 ps-num">0.00</strong></div>
+                <p class="small text-muted">Prices include GST. The final total is calculated on the server from the batches actually allocated.</p>
+                <button type="button" id="posCheckout" class="btn btn-primary btn-lg w-100" disabled>Complete sale <kbd>Ctrl+Enter</kbd></button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/pos.js}"></script>
+</main>
+</body>
+</html>

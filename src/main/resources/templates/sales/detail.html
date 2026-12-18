@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Invoice', active='sales', content=~{::main})}">
+<head><title>Invoice</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head">
+            <h2 th:text="${d.sale().invoiceNumber}">Invoice</h2>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-primary" th:href="@{/sales/{id}/invoice.pdf(id=${d.sale().id})}" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Print / PDF</a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/sales/{id}/invoice.pdf(id=${d.sale().id}, download=true)}"><i class="bi bi-download"></i> Download</a>
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/returns/sales/new(saleId=${d.sale().id})}">Return items</a>
+            </div>
+        </div>
+        <p class="text-muted">
+            <span th:text="${#temporals.format(d.sale().saleDate, 'dd MMM yyyy, HH:mm')}">Date</span> -
+            <span th:text="${d.sale().customer != null} ? ${d.sale().customer.customerName} : 'Walk-in customer'">Customer</span> -
+            billed by <span th:text="${d.sale().cashier.fullName}">Cashier</span>
+        </p>
+        <div class="table-responsive">
+            <table class="table ps-table align-middle">
+                <thead><tr><th>Medicine</th><th>Batch</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Disc</th><th class="text-end">GST</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${d.items()}">
+                    <td th:text="${i.medicine.medicineName}">Medicine</td>
+                    <td><span th:text="${i.batch.batchNumber}">B1</span> <small class="text-muted" th:text="'exp ' + ${#temporals.format(i.batch.expiryDate, 'MM/yy')}">exp</small></td>
+                    <td class="text-end ps-num"><span th:text="${i.quantity.stripTrailingZeros().toPlainString()}">1</span> <span th:text="${i.unitSold}">STRIP</span></td>
+                    <td class="text-end ps-num" th:text="${i.unitPrice}">0</td>
+                    <td class="text-end ps-num" th:text="${i.discountAmount}">0</td>
+                    <td class="text-end ps-num" th:text="${i.cgstAmount.add(i.sgstAmount).add(i.igstAmount)} + ' (' + ${i.taxRate.stripTrailingZeros().toPlainString()} + '%)'">0</td>
+                    <td class="text-end ps-num" th:text="${@currencyFormatter.format(i.totalAmount)}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="row">
+            <div class="col-md-6"><strong>Payments</strong>
+                <ul class="ps-list"><li th:each="p : ${d.payments()}"><span th:text="${p.paymentMethod}">CASH</span><span th:text="${@currencyFormatter.format(p.amount)}">0</span></li></ul>
+            </div>
+            <div class="col-md-6 text-end">
+                <div>Taxable value: <span class="ps-num" th:text="${@currencyFormatter.format(d.sale().subtotal)}">0</span></div>
+                <div>GST: <span class="ps-num" th:text="${@currencyFormatter.format(d.sale().taxAmount)}">0</span></div>
+                <div class="fs-5"><strong>Total: <span class="ps-num" th:text="${@currencyFormatter.format(d.sale().grandTotal)}">0</span></strong></div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

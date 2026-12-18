@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Expiry management', active='expiry', content=~{::main})}">
+<head><title>Expiry</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Window">
+                <a class="btn btn-outline-primary" th:classappend="${window == 30} ? 'active'" th:href="@{/expiry(window=30)}">Within 30 days</a>
+                <a class="btn btn-outline-primary" th:classappend="${window == 60} ? 'active'" th:href="@{/expiry(window=60)}">Within 60</a>
+                <a class="btn btn-outline-primary" th:classappend="${window == 90} ? 'active'" th:href="@{/expiry(window=90)}">Within 90</a>
+                <a class="btn btn-outline-danger" th:classappend="${window == 0} ? 'active'" th:href="@{/expiry(window=0)}">Already expired</a>
+            </div>
+            <span class="text-muted small" th:text="${open.size()} + ' open action(s)'">0</span>
+        </div>
+        <div class="table-responsive" th:if="${!rows.isEmpty()}">
+            <table class="table ps-table align-middle mb-0">
+                <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th class="text-end">Days</th><th class="text-end">Available</th><th class="text-end">Value at risk</th><th>Action</th></tr></thead>
+                <tbody><tr th:each="r : ${rows}">
+                    <td th:text="${r.batch().medicine.medicineName}">M</td><td th:text="${r.batch().batchNumber}">B</td>
+                    <td th:text="${#temporals.format(r.batch().expiryDate, 'dd MMM yyyy')}">D</td>
+                    <td class="text-end"><span class="ps-days" th:classappend="${r.daysLeft() <= 30} ? 'ps-days-30' : (${r.daysLeft() <= 60} ? 'ps-days-60' : 'ps-days-90')" th:text="${r.daysLeft()}">0</span></td>
+                    <td class="text-end ps-num" th:text="${r.batch().availableQuantity.stripTrailingZeros().toPlainString()}">0</td>
+                    <td class="text-end ps-num" th:text="${@currencyFormatter.format(r.value())}">0</td>
+                    <td class="text-nowrap">
+                        <a th:if="${r.action() != null}" class="btn btn-sm btn-outline-primary" th:href="@{/expiry/actions/{id}(id=${r.action().id})}"><span th:text="${r.action().status}">OPEN</span></a>
+                        <form th:if="${r.action() == null and (roles.contains('ADMIN') or roles.contains('INVENTORY_MANAGER'))}" th:action="@{/expiry/batches/{id}/open(id=${r.batch().id})}" method="post" class="d-inline"><button class="btn btn-sm btn-primary">Start action</button></form>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+        <th:block th:if="${rows.isEmpty()}"><div th:replace="~{fragments/components :: emptyState('bi-check2-circle', 'No batches in this window', 'Nothing with stock expires in this period.')}"></div></th:block>
+    </div>
+</main>
+</body>
+</html>

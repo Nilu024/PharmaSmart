@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Confirmation dialog. Any <form data-confirm="Message"> or <a data-confirm="Message"> opens it first. -->
+<div th:fragment="confirmModal" class="modal fade" id="psConfirmModal" tabindex="-1" aria-labelledby="psConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="psConfirmTitle">Please confirm</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel"></button>
+            </div>
+            <div class="modal-body" id="psConfirmBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="psConfirmOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty state: tells the user what is missing and what to do about it. -->
+<div th:fragment="emptyState(icon, heading, text)" class="ps-empty">
+    <i class="bi" th:classappend="${icon}"></i>
+    <strong th:text="${heading}">Nothing here yet</strong>
+    <span th:text="${text}">Explanation</span>
+</div>
+
+<!-- Status badge. Colour follows the meaning of the status value. -->
+<span th:fragment="statusBadge(status)" class="ps-badge"
+      th:classappend="${status == 'ACTIVE' or status == 'PAID' or status == 'COMPLETED' or status == 'RECEIVED' or status == 'VERIFIED' or status == 'DONE'} ? 'ps-badge-ok'
+        : (${status == 'QUARANTINED' or status == 'PENDING' or status == 'OPEN' or status == 'DRAFT' or status == 'PARTIAL'} ? 'ps-badge-warn'
+        : (${status == 'RECALLED' or status == 'EXPIRED' or status == 'REJECTED' or status == 'CANCELLED' or status == 'INACTIVE'} ? 'ps-badge-bad' : 'ps-badge-neutral'))"
+      th:text="${status}">STATUS</span>
+
+<!-- Page heading with optional subtitle. -->
+<div th:fragment="pageHeader(heading, subtitle)" class="ps-page-header">
+    <div>
+        <h2 th:text="${heading}">Heading</h2>
+        <p th:if="${subtitle}" th:text="${subtitle}">Subtitle</p>
+    </div>
+</div>
+
+<!-- Pagination for a Spring Data Page. url is context-relative, q the current search text. -->
+<nav th:fragment="pagination(page, url, q)" th:if="${page.totalPages > 1}" aria-label="Pages">
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'"><a class="page-link" th:href="@{${url}(page=${page.number - 1}, q=${q})}">Previous</a></li>
+        <li class="page-item disabled"><span class="page-link">Page <span th:text="${page.number + 1}">1</span> of <span th:text="${page.totalPages}">1</span></span></li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'"><a class="page-link" th:href="@{${url}(page=${page.number + 1}, q=${q})}">Next</a></li>
+    </ul>
+</nav>
+</body>
+</html>

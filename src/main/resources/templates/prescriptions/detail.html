@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Prescription', active='prescriptions', content=~{::main})}">
+<head><title>Prescription</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head">
+            <h2 class="fs-5 mb-0"><span th:text="${d.prescription().prescriptionNumber}">RX</span> <span th:replace="~{fragments/components :: statusBadge(${d.prescription().verificationStatus})}"></span></h2>
+            <div class="d-flex gap-2" th:if="${d.prescription().verificationStatus == 'PENDING'}">
+                <form th:action="@{/prescriptions/{id}/verify(id=${d.prescription().id})}" method="post" data-confirm="Confirm you have checked the prescription and doctor details?"><input type="hidden" name="approve" value="true"><button class="btn btn-sm btn-primary">Verify</button></form>
+                <form th:action="@{/prescriptions/{id}/verify(id=${d.prescription().id})}" method="post" data-confirm="Reject this prescription?"><input type="hidden" name="approve" value="false"><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+            </div>
+        </div>
+        <dl class="row">
+            <dt class="col-sm-3">Doctor</dt><dd class="col-sm-9"><span th:text="${d.prescription().doctorName}">Dr</span> (reg. <span th:text="${d.prescription().doctorRegistrationNumber}">123</span>)</dd>
+            <dt class="col-sm-3">Date</dt><dd class="col-sm-9" th:text="${#temporals.format(d.prescription().prescriptionDate, 'dd MMM yyyy')}">D</dd>
+            <dt class="col-sm-3">Patient</dt><dd class="col-sm-9" th:text="${d.prescription().customer != null} ? ${d.prescription().customer.customerName} : '-'">-</dd>
+            <dt class="col-sm-3">Verified by</dt><dd class="col-sm-9" th:text="${d.prescription().verifiedBy != null} ? ${d.prescription().verifiedBy.fullName} : '-'">-</dd>
+            <dt class="col-sm-3">Document</dt><dd class="col-sm-9"><a th:if="${d.prescription().documentPath != null}" th:href="@{/prescriptions/{id}/document(id=${d.prescription().id})}" target="_blank" rel="noopener">View scan</a><span th:if="${d.prescription().documentPath == null}" class="text-muted">None uploaded</span></dd>
+        </dl>
+        <table class="table ps-table"><thead><tr><th>Medicine</th><th class="text-end">Qty</th><th>Dosage</th><th>Duration</th></tr></thead>
+            <tbody><tr th:each="i : ${d.items()}"><td th:text="${i.medicine.medicineName} + ' [' + ${i.medicine.prescriptionCategory} + ']'">M</td><td class="text-end" th:text="${i.prescribedQuantity != null} ? ${i.prescribedQuantity.stripTrailingZeros().toPlainString()} : '-'">-</td><td th:text="${i.dosageInstructions}">-</td><td th:text="${i.duration}">-</td></tr></tbody></table>
+    </div>
+</main>
+</body>
+</html>

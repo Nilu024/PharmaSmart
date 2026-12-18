@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Return items', active='returns', content=~{::main})}">
+<head><title>Return</title></head>
+<body>
+<main>
+    <div class="ps-panel" style="max-width: 64rem;">
+        <h2 class="fs-5">Return items from <span th:text="${sale.invoiceNumber}">INV</span></h2>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+        <form th:action="@{/returns/sales}" th:object="${form}" method="post" data-confirm="Record this return?">
+            <input type="hidden" th:field="*{saleId}">
+            <div class="table-responsive"><table class="table ps-table align-middle">
+                <thead><tr><th>Medicine</th><th>Batch</th><th class="text-end">Sold</th><th class="text-end">Still returnable (base units)</th><th style="width:7rem">Return qty</th><th style="width:9rem">Condition</th></tr></thead>
+                <tbody>
+                <tr th:each="l, st : ${lines}">
+                    <td th:text="${l.item().medicine.medicineName}">Medicine</td><td th:text="${l.item().batch.batchNumber}">B1</td>
+                    <td class="text-end ps-num"><span th:text="${l.item().quantity.stripTrailingZeros().toPlainString()}">1</span> <span th:text="${l.item().unitSold}">STRIP</span></td>
+                    <td class="text-end ps-num" th:text="${l.remainingBase().stripTrailingZeros().toPlainString()}">10</td>
+                    <td><input type="hidden" th:field="*{rows[__${st.index}__].saleItemId}"><input class="form-control form-control-sm" type="number" step="0.001" min="0" th:field="*{rows[__${st.index}__].quantity}" th:attr="aria-label='Return quantity'"></td>
+                    <td><select class="form-select form-select-sm" th:field="*{rows[__${st.index}__].condition}"><option value="GOOD">Good</option><option value="DAMAGED">Damaged</option><option value="EXPIRED">Expired</option><option value="OPENED">Opened</option></select></td>
+                </tr>
+                </tbody></table></div>
+            <p class="small text-muted">Return quantity is in the unit shown under "Sold". The refund is the line's amount pro rata.</p>
+            <div class="mb-3"><label class="form-label" for="reason">Reason</label><input class="form-control" th:field="*{reason}" required maxlength="500"></div>
+            <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Record return</button><a class="btn btn-outline-secondary" th:href="@{/sales/{id}(id=${sale.id})}">Cancel</a></div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

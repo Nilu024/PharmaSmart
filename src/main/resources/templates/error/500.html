@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Server error', active='', content=~{::main})}">
+<head><title>Server error</title></head>
+<body>
+<main>
+    <div class="ps-panel ps-error">
+        <i class="bi bi-bug"></i>
+        <h2>Something broke on our side</h2>
+        <p>The request failed and nothing was saved. Try again; if it keeps happening, tell your administrator the time it occurred.</p>
+        <a class="btn btn-primary" th:href="@{/}">Back to dashboard</a>
+    </div>
+</main>
+</body>
+</html>

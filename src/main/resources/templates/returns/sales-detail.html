@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page(title='Customer return', active='returns', content=~{::main})}">
+<head><title>Return</title></head>
+<body>
+<main>
+    <div class="ps-panel">
+        <div class="ps-panel-head"><h2 class="fs-5 mb-0"><span th:text="${d.header().returnNumber}">SRN</span> <span th:replace="~{fragments/components :: statusBadge(${d.header().status})}"></span></h2>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/sales/{id}(id=${d.header().sale.id})}" th:text="'Invoice ' + ${d.header().sale.invoiceNumber}">Invoice</a></div>
+        <p>Reason: <span th:text="${d.header().reason}">Reason</span> - refund <strong th:text="${@currencyFormatter.format(d.header().totalRefund)}">0</strong></p>
+        <form th:action="@{/returns/sales/{id}/approve(id=${d.header().id})}" method="post" data-confirm="Approve this return and update stock?">
+            <div class="table-responsive"><table class="table ps-table align-middle">
+                <thead><tr><th>Medicine</th><th>Batch</th><th class="text-end">Returned (base)</th><th>Condition</th><th class="text-end" style="width:9rem">Restock (base)</th></tr></thead>
+                <tbody><tr th:each="i : ${d.items()}">
+                    <td th:text="${i.saleItem.medicine.medicineName}">M</td><td th:text="${i.batch.batchNumber}">B</td>
+                    <td class="text-end ps-num" th:text="${i.returnQuantity.stripTrailingZeros().toPlainString()}">1</td><td th:text="${i.itemCondition}">GOOD</td>
+                    <td class="text-end"><span th:if="${d.header().status != 'PENDING'}" class="ps-num" th:text="${i.restockQuantity.stripTrailingZeros().toPlainString()}">0</span>
+                        <input th:if="${d.header().status == 'PENDING' and (roles.contains('PHARMACIST') or roles.contains('ADMIN'))}" class="form-control form-control-sm" type="number" step="0.001" min="0" th:name="'restock_' + ${i.id}" th:value="${i.itemCondition == 'GOOD'} ? ${i.returnQuantity.stripTrailingZeros().toPlainString()} : '0'" aria-label="Restock quantity"></td>
+                </tr></tbody></table></div>
+            <button th:if="${d.header().status == 'PENDING' and (roles.contains('PHARMACIST') or roles.contains('ADMIN'))}" class="btn btn-primary" type="submit">Approve and restock</button>
+            <span th:if="${d.header().status == 'PENDING' and !(roles.contains('PHARMACIST') or roles.contains('ADMIN'))}" class="text-muted">Waiting for a pharmacist to approve.</span>
+        </form>
+        <form th:if="${d.header().status == 'PENDING' and (roles.contains('PHARMACIST') or roles.contains('ADMIN'))}" th:action="@{/returns/sales/{id}/reject(id=${d.header().id})}" method="post" class="mt-2 d-flex gap-2" data-confirm="Reject this return?">
+            <input class="form-control form-control-sm" name="reason" placeholder="Reason for rejecting" aria-label="Rejection reason" style="max-width:20rem"><button class="btn btn-sm btn-outline-danger">Reject</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
